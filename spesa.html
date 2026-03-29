@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>La Mia Spesa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF6EC;
+    --paper: #F5EDD8;
+    --ink: #1A1208;
+    --olive: #5C6B3A;
+    --olive-light: #7A8F4E;
+    --terra: #C4603A;
+    --terra-light: #E07B55;
+    --gold: #D4A843;
+    --gray: #8A7F72;
+    --border: #DDD0B8;
+    --shadow: rgba(26,18,8,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 120px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 24px 20px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px var(--shadow);
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+  header h1 span { color: var(--gold); }
+  header .subtitle {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* BUDGET BAR */
+  .budget-section {
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+  }
+  .budget-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .budget-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .budget-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .budget-input-wrap span {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--olive);
+  }
+  #budgetInput {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    width: 90px;
+    border: none;
+    background: transparent;
+    color: var(--olive);
+    text-align: right;
+    border-bottom: 2px solid var(--olive-light);
+    outline: none;
+    padding: 2px 4px;
+  }
+  .totals {
+    display: flex;
+    gap: 12px;
+  }
+  .total-chip {
+    flex: 1;
+    background: white;
+    border-radius: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+  }
+  .total-chip .chip-label {
+    font-size: 10px;
+    color: var(--gray);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .total-chip .chip-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .chip-spent .chip-value { color: var(--terra); }
+  .chip-remaining .chip-value { color: var(--olive); }
+  .chip-remaining.over .chip-value { color: var(--terra); }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    margin-top: 12px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  #progressBar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--olive), var(--gold));
+    border-radius: 10px;
+    transition: width 0.4s ease, background 0.3s;
+    width: 0%;
+  }
+  #progressBar.danger { background: linear-gradient(90deg, var(--terra), #e74c3c); }
+
+  /* ADD ITEM FORM */
+  .add-section {
+    padding: 16px 20px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+  }
+  .add-section h2 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+  }
+  .form-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .form-input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    outline: none;
+    background: var(--cream);
+    color: var(--ink);
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--olive-light); }
+  .form-input::placeholder { color: var(--gray); font-size: 14px; }
+
+  .qty-price-row {
+    display: flex;
+    gap: 8px;
+  }
+  .qty-price-row .form-input { width: 80px; flex-shrink: 0; }
+  .qty-price-row .form-input.price { flex: 1; }
+
+  /* CATEGORY PILLS */
+  .cat-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .cat-pills::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    white-space: nowrap;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cat-pill.active {
+    background: var(--ink);
+    color: var(--cream);
+    border-color: var(--ink);
+  }
+
+  /* ADD BUTTON */
+  .btn-add {
+    width: 100%;
+    background: var(--olive);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn-add:active { transform: scale(0.98); background: var(--olive-light); }
+
+  /* FILTER BAR */
+  .filter-bar {
+    padding: 12px 20px;
+    display: flex;
+    gap: 6px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    white-space: nowrap;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--gray);
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .filter-btn.active {
+    background: var(--terra);
+    color: white;
+    border-color: var(--terra);
+  }
+
+  /* LIST */
+  .list-container { padding: 12px 20px; }
+  .list-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 16px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .list-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .item-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1.5px solid var(--border);
+    transition: all 0.3s;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .item-card.done {
+    opacity: 0.55;
+    background: var(--cream);
+  }
+  .item-card.done .item-name { text-decoration: line-through; color: var(--gray); }
+
+  .check-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 13px;
+  }
+  .item-card.done .check-btn {
+    background: var(--olive);
+    border-color: var(--olive);
+    color: white;
+  }
+
+  .item-info { flex: 1; min-width: 0; }
+  .item-name {
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-meta {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 2px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .item-cat-badge {
+    background: var(--paper);
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gray);
+    border: 1px solid var(--border);
+  }
+
+  .item-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--terra);
+    flex-shrink: 0;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--gray);
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.2s;
+    flex-shrink: 0;
+  }
+  .delete-btn:active { color: var(--terra); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--gray);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ACTIONS FOOTER */
+  .actions-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+  .btn-secondary {
+    flex: 1;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-danger {
+    background: #FEF2F0;
+    color: var(--terra);
+    border-color: #F5C6BB;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--ink);
+    color: var(--cream);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>La Mia <span>Spesa</span></h1>
+  <div class="subtitle">Gestione lista & budget</div>
+</header>
+
+<div class="budget-section">
+  <div class="budget-row">
+    <span class="budget-label">Budget totale</span>
+    <div class="budget-input-wrap">
+      <span>€</span>
+      <input type="number" id="budgetInput" value="100" min="0" step="0.5">
+    </div>
+  </div>
+  <div class="totals">
+    <div class="total-chip chip-spent">
+      <div class="chip-label">Speso</div>
+      <div class="chip-value" id="spentVal">€0,00</div>
+    </div>
+    <div class="total-chip chip-remaining" id="remainingChip">
+      <div class="chip-label">Rimanente</div>
+      <div class="chip-value" id="remainingVal">€100,00</div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div id="progressBar"></div>
+  </div>
+</div>
+
+<div class="add-section">
+  <h2>Aggiungi prodotto</h2>
+  <div class="form-row">
+    <input class="form-input" id="itemName" type="text" placeholder="Nome prodotto (es. Pane, Latte...)">
+  </div>
+  <div class="cat-pills" id="catPills"></div>
+  <div class="qty-price-row">
+    <input class="form-input" id="itemQty" type="number" value="1" min="1" placeholder="Qtà">
+    <input class="form-input price" id="itemPrice" type="number" placeholder="Prezzo €" step="0.01" min="0">
+  </div>
+  <button class="btn-add" onclick="addItem()">
+    <span>+</span> Aggiungi alla lista
+  </button>
+</div>
+
+<div class="filter-bar" id="filterBar"></div>
+
+<div class="list-container" id="listContainer"></div>
+
+<div class="actions-bar">
+  <button class="btn-secondary" onclick="clearDone()">🧹 Rimuovi acquistati</button>
+  <button class="btn-secondary btn-danger" onclick="clearAll()">🗑 Svuota tutto</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS = [
+  { name: 'Frutta & Verdura', emoji: '🥦' },
+  { name: 'Carne & Pesce',   emoji: '🥩' },
+  { name: 'Latticini',       emoji: '🧀' },
+  { name: 'Pane & Dolci',    emoji: '🍞' },
+  { name: 'Bevande',         emoji: '🍷' },
+  { name: 'Pulizia',         emoji: '🧴' },
+  { name: 'Altro',           emoji: '🛒' },
+];
+
+let items = JSON.parse(localStorage.getItem('spesa_items') || '[]');
+let selectedCat = CATS[0].name;
+let filterCat = 'Tutto';
+let budget = parseFloat(localStorage.getItem('spesa_budget') || '100');
+
+document.getElementById('budgetInput').value = budget;
+
+function save() {
+  localStorage.setItem('spesa_items', JSON.stringify(items));
+  localStorage.setItem('spesa_budget', document.getElementById('budgetInput').value);
+}
+
+function fmt(n) {
+  return '€' + n.toFixed(2).replace('.', ',');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function renderCatPills() {
+  const wrap = document.getElementById('catPills');
+  wrap.innerHTML = CATS.map(c =>
+    `<div class="cat-pill ${selectedCat === c.name ? 'active' : ''}" onclick="selectCat('${c.name}')">
+      ${c.emoji} ${c.name}
+    </div>`
+  ).join('');
+}
+
+function selectCat(name) {
+  selectedCat = name;
+  renderCatPills();
+}
+
+function renderFilterBar() {
+  const bar = document.getElementById('filterBar');
+  const all = ['Tutto', ...CATS.map(c => c.name)];
+  bar.innerHTML = all.map(c =>
+    `<button class="filter-btn ${filterCat === c ? 'active' : ''}" onclick="setFilter('${c}')">
+      ${c === 'Tutto' ? '📋 ' : CATS.find(x=>x.name===c)?.emoji + ' '}${c}
+    </button>`
+  ).join('');
+}
+
+function setFilter(cat) {
+  filterCat = cat;
+  renderFilterBar();
+  renderList();
+}
+
+function updateBudget() {
+  const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const bgt = parseFloat(document.getElementById('budgetInput').value) || 0;
+  const remaining = bgt - total;
+  document.getElementById('spentVal').textContent = fmt(total);
+  document.getElementById('remainingVal').textContent = fmt(Math.abs(remaining));
+  const chip = document.getElementById('remainingChip');
+  chip.classList.toggle('over', remaining < 0);
+  const pct = bgt > 0 ? Math.min((total / bgt) * 100, 100) : 0;
+  const bar = document.getElementById('progressBar');
+  bar.style.width = pct + '%';
+  bar.classList.toggle('danger', pct >= 90);
+  save();
+}
+
+document.getElementById('budgetInput').addEventListener('input', updateBudget);
+
+function addItem() {
+  const name = document.getElementById('itemName').value.trim();
+  const price = parseFloat(document.getElementById('itemPrice').value) || 0;
+  const qty = parseInt(document.getElementById('itemQty').value) || 1;
+  if (!name) { showToast('⚠️ Inserisci il nome del prodotto'); return; }
+  items.push({ id: Date.now(), name, price, qty, cat: selectedCat, done: false });
+  document.getElementById('itemName').value = '';
+  document.getElementById('itemPrice').value = '';
+  document.getElementById('itemQty').value = '1';
+  renderList();
+  updateBudget();
+  showToast('✅ ' + name + ' aggiunto!');
+}
+
+document.getElementById('itemName').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addItem();
+});
+
+function toggleDone(id) {
+  const it = items.find(i => i.id === id);
+  if (it) it.done = !it.done;
+  renderList();
+  updateBudget();
+}
+
+function deleteItem(id) {
+  items = items.filter(i => i.id !== id);
+  renderList();
+  updateBudget();
+}
+
+function clearDone() {
+  items = items.filter(i => !i.done);
+  renderList();
+  updateBudget();
+  showToast('🧹 Prodotti acquistati rimossi');
+}
+
+function clearAll() {
+  if (confirm('Svuotare tutta la lista?')) {
+    items = [];
+    renderList();
+    updateBudget();
+    showToast('🗑 Lista svuotata');
+  }
+}
+
+function renderList() {
+  const container = document.getElementById('listContainer');
+  let filtered = filterCat === 'Tutto' ? items : items.filter(i => i.cat === filterCat);
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">🛒</div><p>Nessun prodotto in lista.<br>Aggiungi il primo prodotto qui sopra!</p></div>`;
+    return;
+  }
+
+  // Group by done
+  const pending = filtered.filter(i => !i.done);
+  const done = filtered.filter(i => i.done);
+
+  let html = '';
+  if (pending.length > 0) {
+    html += `<div class="list-section-title">Da acquistare (${pending.length})</div>`;
+    html += pending.map(renderCard).join('');
+  }
+  if (done.length > 0) {
+    html += `<div class="list-section-title">Acquistati (${done.length})</div>`;
+    html += done.map(renderCard).join('');
+  }
+  container.innerHTML = html;
+}
+
+function renderCard(item) {
+  const cat = CATS.find(c => c.name === item.cat) || CATS[CATS.length-1];
+  const total = (item.price * item.qty).toFixed(2).replace('.', ',');
+  const priceLabel = item.price > 0
+    ? (item.qty > 1 ? `${item.qty}x €${item.price.toFixed(2).replace('.',',')}` : '')
+    : 'senza prezzo';
+
+  return `
+    <div class="item-card ${item.done ? 'done' : ''}">
+      <button class="check-btn" onclick="toggleDone(${item.id})">${item.done ? '✓' : ''}</button>
+      <div class="item-info">
+        <div class="item-name">${item.name}</div>
+        <div class="item-meta">
+          <span class="item-cat-badge">${cat.emoji} ${cat.name}</span>
+          ${priceLabel ? `<span>${priceLabel}</span>` : ''}
+        </div>
+      </div>
+      ${item.price > 0 ? `<div class="item-price">€${total}</div>` : ''}
+      <button class="delete-btn" onclick="deleteItem(${item.id})">×</button>
+    </div>`;
+}
+
+// INIT
+renderCatPills();
+renderFilterBar();
+renderList();
+updateBudget();
+</script>
+</body>
+</html>
